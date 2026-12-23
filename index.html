@@ -698,11 +698,16 @@
                 const map = L.map('fireMap', { worldCopyJump: true }).setView([20, 10], 2);
 
                 // Koyu tema harita altlığı (CartoDB Dark Matter)
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; OpenStreetMap &copy; CARTO',
-                    subdomains: 'abcd',
-                    maxZoom: 18
-                }).addTo(map);
+             // Koyu tema harita altlığı (Esri Dark Gray - API Key gerektirmez)
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 16
+}).addTo(map);
+
+// İsteğe bağlı: Ülke/şehir isimleri katmanı
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 16
+}).addTo(map);
 
                 fetch(GOOGLE_APP_SCRIPT_URL + '?action=mapdata')
                     .then(res => res.json())
