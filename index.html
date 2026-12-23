@@ -516,64 +516,6 @@
                     modalContent.classList.add('opacity-100', 'scale-100');
                 }, 10);
 
-                // --- LIVE FIRE MAP (LEAFLET.JS) ---
-            const mapElement = document.getElementById('fireMap');
-            const mapStatus = document.getElementById('mapStatus');
-
-            if (mapElement && typeof L !== 'undefined') {
-                const map = L.map('fireMap', { worldCopyJump: true }).setView([20, 10], 2);
-
-                // Koyu tema harita altlığı (CartoDB Dark Matter)
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; OpenStreetMap &copy; CARTO',
-                    subdomains: 'abcd',
-                    maxZoom: 18
-                }).addTo(map);
-
-                fetch(GOOGLE_APP_SCRIPT_URL + '?action=mapdata')
-                    .then(res => res.json())
-                    .then(data => {
-                        const fires = data.fires || [];
-                        if (mapStatus) {
-                            mapStatus.innerHTML = `<i class="fa-solid fa-fire text-brand-orange mr-1.5"></i><strong class="text-white">${fires.length}</strong> active mega-fires in last 24h`;
-                        }
-
-                        fires.forEach(f => {
-                            const frp = parseFloat(f.frp) || 0;
-                            const color = frp >= 1000 ? '#dc2626' : (frp >= 500 ? '#ef4444' : '#f97316');
-                            const radius = frp >= 1000 ? 10 : (frp >= 500 ? 7 : 5);
-                            const zoomLink = `https://zoom.earth/maps/satellite/#view=${f.lat},${f.lon},11z`;
-
-                            L.circleMarker([f.lat, f.lon], {
-                                color: color,
-                                fillColor: color,
-                                fillOpacity: 0.75,
-                                weight: frp >= 1000 ? 2 : 1,
-                                radius: radius
-                            })
-                            .addTo(map)
-                            .bindPopup(`
-                                <div style="font-family: Arial, sans-serif; min-width: 190px; color: #0f172a;">
-                                    <strong style="color: ${color}; font-size: 14px;">🔥 ${frp.toFixed(0)} MW</strong><br>
-                                    <span style="font-size: 12px;"><strong>Region:</strong> ${f.continent || '-'}</span><br>
-                                    <span style="font-size: 12px;"><strong>Time:</strong> ${f.time || '-'}</span><br>
-                                    <span style="font-size: 12px;"><strong>Sensors:</strong> ${f.sensors || '-'}</span><br>
-                                    <div style="margin-top: 8px; display: flex; gap: 6px;">
-                                        <a href="${zoomLink}" target="_blank" style="background:${color}; color:#fff; padding:4px 8px; border-radius:4px; text-decoration:none; font-size:11px; font-weight:bold;">Zoom Earth</a>
-                                        <a href="${f.mapsLink}" target="_blank" style="background:#3b82f6; color:#fff; padding:4px 8px; border-radius:4px; text-decoration:none; font-size:11px; font-weight:bold;">Google Maps</a>
-                                    </div>
-                                </div>
-                            `);
-                        });
-                    })
-                    .catch(err => {
-                        console.error('Map load error:', err);
-                        if (mapStatus) {
-                            mapStatus.innerHTML = '<span class="text-red-400">Could not load live fire data.</span>';
-                        }
-                    });
-            }
-
 
                 
             }
@@ -748,6 +690,64 @@
                 }, 300);
             });
             
+                // --- LIVE FIRE MAP (LEAFLET.JS) ---
+            const mapElement = document.getElementById('fireMap');
+            const mapStatus = document.getElementById('mapStatus');
+
+            if (mapElement && typeof L !== 'undefined') {
+                const map = L.map('fireMap', { worldCopyJump: true }).setView([20, 10], 2);
+
+                // Koyu tema harita altlığı (CartoDB Dark Matter)
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; OpenStreetMap &copy; CARTO',
+                    subdomains: 'abcd',
+                    maxZoom: 18
+                }).addTo(map);
+
+                fetch(GOOGLE_APP_SCRIPT_URL + '?action=mapdata')
+                    .then(res => res.json())
+                    .then(data => {
+                        const fires = data.fires || [];
+                        if (mapStatus) {
+                            mapStatus.innerHTML = `<i class="fa-solid fa-fire text-brand-orange mr-1.5"></i><strong class="text-white">${fires.length}</strong> active mega-fires in last 24h`;
+                        }
+
+                        fires.forEach(f => {
+                            const frp = parseFloat(f.frp) || 0;
+                            const color = frp >= 1000 ? '#dc2626' : (frp >= 500 ? '#ef4444' : '#f97316');
+                            const radius = frp >= 1000 ? 10 : (frp >= 500 ? 7 : 5);
+                            const zoomLink = `https://zoom.earth/maps/satellite/#view=${f.lat},${f.lon},11z`;
+
+                            L.circleMarker([f.lat, f.lon], {
+                                color: color,
+                                fillColor: color,
+                                fillOpacity: 0.75,
+                                weight: frp >= 1000 ? 2 : 1,
+                                radius: radius
+                            })
+                            .addTo(map)
+                            .bindPopup(`
+                                <div style="font-family: Arial, sans-serif; min-width: 190px; color: #0f172a;">
+                                    <strong style="color: ${color}; font-size: 14px;">🔥 ${frp.toFixed(0)} MW</strong><br>
+                                    <span style="font-size: 12px;"><strong>Region:</strong> ${f.continent || '-'}</span><br>
+                                    <span style="font-size: 12px;"><strong>Time:</strong> ${f.time || '-'}</span><br>
+                                    <span style="font-size: 12px;"><strong>Sensors:</strong> ${f.sensors || '-'}</span><br>
+                                    <div style="margin-top: 8px; display: flex; gap: 6px;">
+                                        <a href="${zoomLink}" target="_blank" style="background:${color}; color:#fff; padding:4px 8px; border-radius:4px; text-decoration:none; font-size:11px; font-weight:bold;">Zoom Earth</a>
+                                        <a href="${f.mapsLink}" target="_blank" style="background:#3b82f6; color:#fff; padding:4px 8px; border-radius:4px; text-decoration:none; font-size:11px; font-weight:bold;">Google Maps</a>
+                                    </div>
+                                </div>
+                            `);
+                        });
+                    })
+                    .catch(err => {
+                        console.error('Map load error:', err);
+                        if (mapStatus) {
+                            mapStatus.innerHTML = '<span class="text-red-400">Could not load live fire data.</span>';
+                        }
+                    });
+            }
+
             // Navbar Scroll
             const navbar = document.getElementById('navbar');
             window.addEventListener('scroll', () => {
